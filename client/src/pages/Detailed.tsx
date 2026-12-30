@@ -271,9 +271,10 @@ export default function Detailed() {
                       desc: "Using machine learning to analyze test execution patterns, identify flaky tests, predict failure-prone areas, and recommend optimal test execution sequences based on code changes.",
                       highlights: [
                         "Flaky test detection & isolation",
-                        "Failure pattern recognition",
+                        "Failure classification and pattern recognition",
                         "Risk-based test prioritization",
                         "Code change impact analysis",
+                        "Self-healing through element identification and adaptive waits",
                       ],
                     },
                     {
@@ -613,7 +614,7 @@ export default function Detailed() {
                     {
                       icon: Database,
                       title: "Multi-Database Testing",
-                      desc: "Comprehensive database validation across heterogeneous data stores. Testing data consistency, transactions, and migrations across PostgreSQL, MSSQL, MongoDB, and Citus distributed databases.",
+                      desc: "Validating data consistency, transactions, and migrations across PostgreSQL, MSSQL, MongoDB, and Citus, while investigating issues such as out-of-order updates, duplicate records, and data lifecycle gaps.",
                       tech: ["PostgreSQL", "MSSQL", "MongoDB", "Citus"],
                     },
                     {
@@ -1330,12 +1331,14 @@ public async Task<int> DoConcurrentGetApiCalls(string requestResource, int paral
                     {
                       icon: CheckCircle2,
                       title: "Pre-Merge Validation",
-                      desc: "Integrated automated tests directly into service pipelines to run comprehensive validation before code merges. Ensuring every PR is validated against the full microservice ecosystem, catching integration issues early.",
+                      desc: "Integrated automated tests into service pipelines to validate pull requests against the microservice ecosystem before merge. In our Software Factory, an automated AI-agent delivery pipeline, I designed and built the independent black-box testing stage: tests are written from requirements without access to the implementation, run in an isolated environment, and gate the change before merge.",
                       highlights: [
                         "GitHub Actions integration",
                         "Self-hosted CI/CD runners",
                         "Automated environment provisioning",
                         "Pre-merge quality gates",
+                        "Independent black-box testing in an AI delivery pipeline",
+                        "Failure investigation, repair loops and test reruns before merge",
                       ],
                     },
                     {
@@ -1500,7 +1503,7 @@ public async Task<int> DoConcurrentGetApiCalls(string requestResource, int paral
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                        <span>Knowledge sharing & documentation</span>
+                        <span>Knowledge sharing through observability and troubleshooting documentation</span>
                       </li>
                     </ul>
                   </div>
@@ -1566,8 +1569,8 @@ public async Task<int> DoConcurrentGetApiCalls(string requestResource, int paral
             <p className="flex items-center justify-center gap-2 text-xs">
               <Sparkles className="w-3.5 h-3.5 text-primary/70" />
               <span>
-                Crafted with <span className="text-foreground font-medium">human creativity & vision</span>,{" "}
-                powered by <span className="text-primary font-medium">GitHub Copilot</span> for flawless execution
+                <span className="text-foreground font-medium">Ideas and content by me</span>, developed with{" "}
+                <span className="text-primary font-medium">GitHub Copilot</span>
               </span>
               <Sparkles className="w-3.5 h-3.5 text-primary/70" />
             </p>
