@@ -35,10 +35,16 @@ import {
 } from "lucide-react";
 import heroBg from "@assets/generated_images/modern_tech_gradient_abstract_background.png";
 import { Badge } from "@/components/ui/badge";
+import { CountUp } from "@/components/CountUp";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import resumePdf from "@assets/ROHIT_VEGESNA_Resume_v3_1766689085122.pdf";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+const techCard = "p-6 rounded-2xl border border-violet-500/20 hover:border-violet-500/40 transition-all group";
+const techHeading = "text-lg font-bold mb-5 flex items-center gap-3";
+const techIcon = "p-3 bg-violet-500/10 rounded-xl text-violet-500 group-hover:bg-violet-500/20 transition-colors";
+const techBadge = "px-3 py-1 text-sm font-medium bg-muted hover:bg-muted text-foreground border-transparent cursor-default";
 
 function ExperienceSection({ fadeInUp }: { fadeInUp: any }) {
   return (
@@ -171,6 +177,9 @@ function ExperienceSection({ fadeInUp }: { fadeInUp: any }) {
 
 export default function Home() {
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const tabsNavRef = useRef<HTMLDivElement>(null);
+  const tabsContentRef = useRef<HTMLDivElement>(null);
+  const tabScrollFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     let rafId: number;
@@ -184,8 +193,34 @@ export default function Home() {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       if (rafId) cancelAnimationFrame(rafId);
+      if (tabScrollFrameRef.current !== null) {
+        cancelAnimationFrame(tabScrollFrameRef.current);
+      }
     };
   }, []);
+
+  const scrollToTabContent = () => {
+    if (tabScrollFrameRef.current !== null) {
+      cancelAnimationFrame(tabScrollFrameRef.current);
+      tabScrollFrameRef.current = null;
+    }
+
+    const content = tabsContentRef.current;
+    const nav = tabsNavRef.current;
+    if (!content || !nav || content.getBoundingClientRect().top >= nav.getBoundingClientRect().bottom - 1) {
+      return;
+    }
+
+    tabScrollFrameRef.current = requestAnimationFrame(() => {
+      const content = tabsContentRef.current;
+      const nav = tabsNavRef.current;
+      if (content && nav) {
+        const top = content.getBoundingClientRect().top + window.scrollY - nav.offsetHeight;
+        window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+      }
+      tabScrollFrameRef.current = null;
+    });
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -244,7 +279,7 @@ export default function Home() {
   return (
     <div
       id="main"
-      className="min-h-screen bg-background text-foreground overflow-x-hidden font-sans selection:bg-primary selection:text-primary-foreground"
+      className="min-h-screen bg-background text-foreground overflow-x-clip font-sans selection:bg-primary selection:text-primary-foreground"
     >
       {/* Hero Section */}
       <section
@@ -253,13 +288,13 @@ export default function Home() {
       >
         {/* Background */}
         <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-purple-500/10 to-blue-500/20 animate-gradient-slow" />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/60 to-background z-10" />
           <img
             src={heroBg}
             alt="Abstract Digital Background"
-            className="w-full h-full object-cover opacity-50"
+            className="absolute inset-0 w-full h-full object-cover opacity-25 dark:opacity-40"
           />
+          <div className="absolute inset-0 bg-gradient-to-br from-violet-300/70 via-sky-200/45 to-cyan-300/60 dark:from-violet-600/30 dark:via-blue-600/20 dark:to-cyan-500/30 animate-gradient-slow" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/15 to-background" />
         </div>
 
         {/* Floating Icons Animation */}
@@ -331,7 +366,7 @@ export default function Home() {
               Senior QA Automation Engineer
             </p>
             <div className="max-w-4xl mx-auto mb-10">
-              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+              <p className="text-lg md:text-xl text-zinc-700 dark:text-slate-200 leading-relaxed">
                 End-to-end automation across API, UI (Web & Desktop), and microservices
               </p>
             </div>
@@ -363,24 +398,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Sticky Tabs */}
-      <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b border-white/10 shadow-lg">
-        <div className="container mx-auto px-4 py-0">
-          <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="w-full h-auto flex flex-wrap justify-center gap-2 bg-transparent">
-              <TabsTrigger value="overview" className="flex items-center gap-2 px-6 py-3 text-base cursor-pointer data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Eye className="w-4 h-4" />Overview
-              </TabsTrigger>
-              <TabsTrigger value="testing" className="flex items-center gap-2 px-6 py-3 text-base cursor-pointer data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <TestTube2 className="w-4 h-4" />Testing & Automation
-              </TabsTrigger>
-              <TabsTrigger value="technology" className="flex items-center gap-2 px-6 py-3 text-base cursor-pointer data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Wrench className="w-4 h-4" />Technology Stack
-              </TabsTrigger>
-              <TabsTrigger value="experience" className="flex items-center gap-2 px-6 py-3 text-base cursor-pointer data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Award className="w-4 h-4" />Experience
-              </TabsTrigger>
+      <Tabs defaultValue="overview" onValueChange={scrollToTabContent} className="w-full">
+        <div ref={tabsNavRef} className="sticky top-0 z-50 pointer-events-none">
+          <motion.nav
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex justify-center py-4 px-4"
+          >
+            <TabsList aria-label="Portfolio sections" className="pointer-events-auto glass rounded-full px-4 md:px-6 py-3 h-auto flex items-center justify-start gap-3 md:gap-6 shadow-xl shadow-primary/10 bg-background/80 backdrop-blur-xl border border-white/20 overflow-x-auto scrollbar-hide max-w-full">
+              {[
+                { value: "overview", label: "Overview", short: "Overview", Icon: Eye },
+                { value: "testing", label: "Testing & Automation", short: "Testing", Icon: TestTube2 },
+                { value: "technology", label: "Technology Stack", short: "Tech", Icon: Wrench },
+                { value: "experience", label: "Experience", short: "Experience", Icon: Award },
+              ].map(({ value, label, short, Icon }) => (
+                <TabsTrigger key={value} value={value} aria-label={label} className="min-h-8 min-w-8 sm:min-w-0 flex-shrink-0 flex-col sm:flex-row gap-1 sm:gap-2 p-0 text-muted-foreground hover:text-primary hover:scale-110 cursor-pointer data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none">
+                  <Icon className="w-4 h-4" />
+                  <span className="text-[11px] leading-none sm:hidden">{short}</span>
+                  <span className="hidden sm:inline">{label}</span>
+                </TabsTrigger>
+              ))}
             </TabsList>
+          </motion.nav>
+        </div>
+        <div ref={tabsContentRef} className="container mx-auto px-4 py-0">
 
             <TabsContent value="overview" className="mt-0"><div>
       {/* Stats */}
@@ -394,7 +435,7 @@ export default function Home() {
           >
             {[
               {
-                title: "11+ Years",
+                title: "12+ Years",
                 subtitle: "Experience",
                 desc: "Across enterprise, consulting, and product companies",
                 icon: Target,
@@ -424,14 +465,14 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
                 viewport={{ once: true }}
-                className="relative p-6 bg-background border border-white/10 rounded-xl hover:border-primary/40 transition-all group"
+                className="relative p-6 bg-background border border-white/10 rounded-xl hover:border-primary/40 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-primary/15 transition-[translate,box-shadow,border-color] duration-300 group"
               >
-                <div className="absolute top-4 right-4 text-primary/20 group-hover:text-primary/40 transition-colors">
+                <div className="absolute top-4 right-4 text-primary/20 group-hover:text-primary/40 group-hover:scale-125 transition-all duration-300">
                   <stat.icon className="w-8 h-8" />
                 </div>
                 <div className="space-y-2">
                   <h3 className="text-3xl md:text-4xl font-display font-bold text-primary">
-                    {stat.title}
+                    <CountUp value={stat.title} />
                   </h3>
                   <p className="text-lg font-semibold text-foreground">
                     {stat.subtitle}
@@ -456,34 +497,34 @@ export default function Home() {
           </h2>
 
           <p className="text-lg text-muted-foreground leading-relaxed mb-16 text-center max-w-3xl mx-auto">
-            Bringing a strategic, quality-first approach to test automation that
-            integrates seamlessly into modern software delivery pipelines across
-            global enterprises.
+            Bringing a strategic, quality-first approach to software delivery,
+            combining test automation with data reliability, observability, and
+            hands-on problem solving.
           </p>
 
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <div className="grid md:grid-cols-3 gap-6 mb-6">
             {[
               {
                 icon: Target,
                 title: "Quality-Driven Philosophy",
-                desc: "Embedding quality at every stage of the software lifecycle — not just as a final check, but as a guiding principle. Ensuring robust, scalable, and maintainable solutions that make quality measurable and deeply integrated.",
+                desc: "I start testing at the requirements, not just before release. I agree on what success looks like early, so gaps are caught before code is written. Quality checks then run at every stage.",
               },
               {
                 icon: Zap,
-                title: "Automation as Functional Force",
-                desc: "Strong foundation in CI/CD, custom test frameworks, and end-to-end automation. Driving speed, reliability, and test coverage across UI, API, and backend systems. Enabling teams to deliver with confidence and scale with ease.",
+                title: "Automation as a Driving Force",
+                desc: "I build test frameworks from scratch for UI, API and backend systems. They run in CI/CD pipelines and stop broken changes before merge. Teams get fast feedback and release with confidence.",
               },
               {
                 icon: Brain,
-                title: "Analytical Impact & Business Alignment",
-                desc: "Using data and domain knowledge to guide decision-making. Analyzing test data for dashboards, identifying bottlenecks, and aligning test strategy with business goals. Making QA a strategic contributor to product success.",
+                title: "Analytical Business Impact",
+                desc: "I turn test results, logs and metrics into clear decisions. I find bottlenecks and root causes, then focus effort where it matters to users and the business. This makes QA a partner in product success.",
               },
             ].map((pillar, index) => (
               <div
                 key={index}
-                className="p-6 bg-muted/5 border border-white/10 rounded-xl hover:bg-muted/10 hover:border-primary/30 transition-all group"
+                className="p-6 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 via-sky-500/5 to-cyan-500/10 hover:border-violet-500/40 transition-all group"
               >
-                <div className="p-3 bg-primary/10 rounded-xl text-primary w-fit mb-4 group-hover:bg-primary/20 transition-colors">
+                <div className="p-3 bg-violet-500/10 rounded-xl text-violet-500 w-fit mb-4 group-hover:bg-violet-500/20 transition-colors">
                   <pillar.icon className="w-7 h-7" />
                 </div>
                 <h3 className="text-xl font-bold text-foreground mb-3">
@@ -494,6 +535,49 @@ export default function Home() {
                 </p>
               </div>
             ))}
+          </div>
+
+          <div id="software-factory" className="mb-12 p-6 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/10 via-sky-500/5 to-cyan-500/10 hover:border-violet-500/40 transition-all group">
+            <div className="p-3 bg-violet-500/10 rounded-xl text-violet-500 w-fit mb-4 group-hover:bg-violet-500/20 transition-colors">
+              <Workflow className="w-7 h-7" />
+            </div>
+            <h3 className="text-xl font-bold text-foreground mb-3">
+              Software Factory
+            </h3>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-8">
+              An automated assembly line where AI builds software and people approve it. I designed and built its testing stage.
+            </p>
+
+          <ol className="grid gap-8 lg:grid-cols-5 lg:gap-4">
+            {[
+              { icon: BookOpen, title: "Plan", desc: "The idea is broken into small tasks with clear success criteria" },
+              { icon: Sparkles, title: "Build", desc: "AI agents write the code for each task" },
+              { icon: TestTube2, title: "Independent Testing", desc: "A separate AI agent writes tests from the requirements, without seeing the code", mine: true },
+              { icon: Workflow, title: "Fix & Retest", desc: "Anything that fails goes back to be fixed and is tested again", mine: true },
+              { icon: GitBranch, title: "Review & Release", desc: "AI reviews the work, then people give final approval" },
+            ].map((step, i, steps) => (
+              <motion.li
+                key={step.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.2 }}
+                viewport={{ once: true }}
+                className="relative flex flex-col items-center text-center"
+              >
+                <div className={`w-14 h-14 rounded-full border shadow-lg shadow-violet-500/10 flex items-center justify-center mb-4 ${step.mine ? "bg-violet-500 border-violet-500 text-white" : "bg-background border-violet-500/30 text-violet-500"}`}>
+                  <step.icon className="w-6 h-6" aria-hidden="true" />
+                </div>
+                {i < steps.length - 1 && (
+                  <span aria-hidden="true" className="hidden lg:block absolute top-7 left-[calc(50%+2.25rem)] w-[calc(100%-3.5rem)] h-[2px] bg-gradient-to-r from-violet-500/50 to-cyan-500/50" />
+                )}
+                <h4 className="font-bold text-foreground mb-1">{step.title}</h4>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-2">{step.desc}</p>
+                {step.mine && (
+                  <Badge className="mt-auto bg-violet-500/10 text-violet-500 border-violet-500/30">My focus</Badge>
+                )}
+              </motion.li>
+            ))}
+          </ol>
           </div>
         </div>
       </section>
@@ -539,7 +623,7 @@ export default function Home() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-2xl font-bold text-foreground mb-2">
-                    Enterprise Microservices Test Automation Framework
+                    Enterprise Microservices Quality & Test Automation
                   </h3>
                   <p className="text-sm text-blue-500 font-medium">Core Achievement • 2020 - Present</p>
                 </div>
@@ -549,33 +633,15 @@ export default function Home() {
                 <div>
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">The Challenge</h4>
                   <p className="text-base text-foreground">
-                    Testing complex SaaS platform with 15+ microservices, event-driven architecture, heterogeneous data stores (PostgreSQL, MSSQL, MongoDB, Citus), and critical business workflows requiring validation across distributed boundaries.
+                    Ensuring reliable data and critical workflows across a complex SaaS platform with 15+ microservices, event-driven architecture, and heterogeneous data stores (PostgreSQL, MSSQL, MongoDB, Citus).
                   </p>
                 </div>
                 
                 <div>
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">The Solution</h4>
                   <p className="text-base text-foreground">
-                    Built and maintained <strong>4 comprehensive test automation frameworks</strong> covering:
+                    Built and maintained <strong>6 test automation frameworks</strong>: API, UI, component, integration, performance and CI/CD.
                   </p>
-                  <ul className="space-y-2 mt-2 text-base text-foreground">
-                    <li className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 mt-2"></div>
-                      <span><strong>E2E Framework</strong> - Isolated Docker environments validating inter-service workflows and database state</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 mt-2"></div>
-                      <span><strong>API Test Suite</strong> - Automated endpoint validation, contract testing, and liveness checks</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 mt-2"></div>
-                      <span><strong>UI Regression Suite</strong> - BDD scenarios testing critical user journeys across the platform</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0 mt-2"></div>
-                      <span><strong>Component Test Suite</strong> - React UI validation with mocked API integration</span>
-                    </li>
-                  </ul>
                 </div>
                 
                 <div>
@@ -583,38 +649,27 @@ export default function Home() {
                   <ul className="space-y-2 text-base">
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground"><strong>1200+ automated test scenarios</strong> across 4 comprehensive test suites validating API, UI, E2E, and component layers</span>
+                      <span className="text-foreground"><strong>1300+ automated tests</strong> across API, UI, end-to-end and component layers</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground"><strong>Isolated E2E environment</strong> spinning up entire microservice ecosystem using GitHub Actions with self-hosted runners</span>
+                      <span className="text-foreground"><strong>Isolated test environment</strong> that runs the whole microservice system in GitHub Actions</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground"><strong>Multi-tenant validation</strong> with scheduled regression runs (10+ daily workflows) across dev/qa environments</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground"><strong>Complete CI/CD integration</strong> with CircleCI, GitHub Actions, Jira Xray reporting, and multi-platform test execution</span>
+                      <span className="text-foreground"><strong>Better data reliability</strong> by fixing consistency and concurrency issues</span>
                     </li>
                   </ul>
                 </div>
               </div>
               
               <div className="flex flex-wrap gap-2">
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">C# / .NET 8-9</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">xUnit</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">SpecFlow</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">RestSharp</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">Selenium WebDriver</Badge>
+                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">C# / .NET</Badge>
+                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">Selenium</Badge>
                 <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">Cypress</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">Docker Compose</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">NATS JetStream</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">PostgreSQL</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">MongoDB</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">CircleCI</Badge>
+                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">Docker</Badge>
                 <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">GitHub Actions</Badge>
-                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">Jira Xray</Badge>
+                <Badge className="bg-blue-500/10 text-blue-500 border-blue-500/30">PostgreSQL</Badge>
               </div>
             </div>
           </motion.div>
@@ -638,7 +693,7 @@ export default function Home() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-2xl font-bold text-foreground mb-2">
-                    AI-Assisted Test Generation & Maintenance
+                    AI-Assisted Testing & Software Factory
                   </h3>
                   <p className="text-sm text-violet-500 font-medium">Innovation Initiative • 2025 - Present</p>
                 </div>
@@ -655,7 +710,7 @@ export default function Home() {
                 <div>
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-2">The Solution</h4>
                   <p className="text-base text-foreground">
-                    Integrated GitHub Copilot and custom AI workflows for intelligent test generation from requirements, self-healing test scripts, and automated Gherkin scenario creation from Jira tickets.
+                    Integrated GitHub Copilot and custom AI workflows for test generation from requirements and Gherkin scenarios from Jira tickets. Built a self-healing framework using failure classification, element identification, and adaptive waits; its adoption and maintenance savings are being measured.
                   </p>
                 </div>
                 
@@ -668,22 +723,22 @@ export default function Home() {
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-5 h-5 text-violet-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground"><strong>40% fewer flaky tests</strong> via AI-powered selector optimization and self-healing mechanisms</span>
+                      <span className="text-foreground"><strong>Automated BDD scenarios</strong> generated from requirements, bridging business-technical gap</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle2 className="w-5 h-5 text-violet-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground"><strong>Automated BDD scenarios</strong> generated from requirements, bridging business-technical gap</span>
+                      <span className="text-foreground"><strong>Software Factory quality engineering:</strong> designed and built the independent black-box testing stage of an automated AI delivery pipeline, so changes are verified against requirements before merge</span>
                     </li>
                   </ul>
                 </div>
               </div>
               
               <div className="flex flex-wrap gap-2">
+                <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">Software Factory</Badge>
                 <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">GitHub Copilot</Badge>
                 <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">OpenAI API</Badge>
                 <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">Python</Badge>
-                <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">Selenium</Badge>
-                <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">Cypress</Badge>
+                <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">Selenium</Badge>
                 <Badge className="bg-violet-500/10 text-violet-500 border-violet-500/30">Jira Xray</Badge>
               </div>
             </div>
@@ -754,8 +809,7 @@ export default function Home() {
                 <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/30">WinForms</Badge>
                 <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/30">Excel Integration</Badge>
                 <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/30">MSTest</Badge>
-                <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/30">Agile/Scrum</Badge>
-                <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/30">Azure devops</Badge>
+                <Badge className="bg-orange-500/10 text-orange-500 border-orange-500/30">Azure DevOps</Badge>
               </div>
             </div>
           </motion.div>
@@ -783,7 +837,7 @@ export default function Home() {
             <div className="text-sm text-muted-foreground">Time Saved w/ AI</div>
           </div>
           <div className="p-4 bg-muted/30 border border-white/10 rounded-xl text-center">
-            <div className="text-3xl font-bold text-primary mb-1">100%</div>
+            <div className="text-3xl font-bold text-primary mb-1">90%+</div>
             <div className="text-sm text-muted-foreground">Pre-Merge Coverage</div>
           </div>
         </motion.div>
@@ -841,56 +895,11 @@ export default function Home() {
             <span className="w-16 h-[2px] bg-gradient-to-l from-transparent to-primary"></span>
           </h2>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16 max-w-4xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0 * 0.1 }}
-              viewport={{ once: true }}
-              className="text-center p-4 bg-primary/5 border border-primary/20 rounded-xl"
-            >
-              <div className="text-3xl font-bold text-primary mb-1">25</div>
-              <div className="text-sm text-muted-foreground">Core Technologies</div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1 * 0.1 }}
-              viewport={{ once: true }}
-              className="text-center p-4 bg-primary/5 border border-primary/20 rounded-xl"
-            >
-              <div className="text-3xl font-bold text-primary mb-1">4</div>
-              <div className="text-sm text-muted-foreground">
-                Test Frameworks
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 2 * 0.1 }}
-              viewport={{ once: true }}
-              className="text-center p-4 bg-primary/5 border border-primary/20 rounded-xl"
-            >
-              <div className="text-3xl font-bold text-primary mb-1">4</div>
-              <div className="text-sm text-muted-foreground">Databases</div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: 3 * 0.1 }}
-              viewport={{ once: true }}
-              className="text-center p-4 bg-primary/5 border border-primary/20 rounded-xl"
-            >
-              <div className="text-3xl font-bold text-primary mb-1">6</div>
-              <div className="text-sm text-muted-foreground">CI/CD & Infrastructure</div>
-            </motion.div>
-          </div>
-
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
           {/* Core Languages & Frameworks */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <span className="w-1.5 h-10 bg-gradient-to-b from-primary to-primary/50 rounded-full"></span>
+          <div className={techCard}>
+            <h3 className={techHeading}>
+              <span className={techIcon}><Code2 className="w-5 h-5" /></span>
               Languages & Frameworks
             </h3>
             <motion.div
@@ -902,7 +911,7 @@ export default function Home() {
             >
               {coreTools.map((tool, index) => (
                 <motion.div key={index} variants={fadeInUp}>
-                  <Badge className="px-5 py-2.5 text-base bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 transition-all cursor-default">
+                  <Badge className={techBadge}>
                     {tool.name}
                   </Badge>
                 </motion.div>
@@ -911,9 +920,9 @@ export default function Home() {
           </div>
 
           {/* Testing Frameworks */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <span className="w-1.5 h-10 bg-gradient-to-b from-primary to-primary/50 rounded-full"></span>
+          <div className={techCard}>
+            <h3 className={techHeading}>
+              <span className={techIcon}><TestTube2 className="w-5 h-5" /></span>
               Testing Frameworks & Libraries
             </h3>
             <motion.div
@@ -925,7 +934,7 @@ export default function Home() {
             >
               {testingFrameworks.map((tool, index) => (
                 <motion.div key={index} variants={fadeInUp}>
-                  <Badge className="px-5 py-2.5 text-base bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 transition-all cursor-default">
+                  <Badge className={techBadge}>
                     {tool.name}
                   </Badge>
                 </motion.div>
@@ -934,9 +943,9 @@ export default function Home() {
           </div>
 
           {/* Automation Tools */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <span className="w-1.5 h-10 bg-gradient-to-b from-primary to-primary/50 rounded-full"></span>
+          <div className={techCard}>
+            <h3 className={techHeading}>
+              <span className={techIcon}><Zap className="w-5 h-5" /></span>
               Test Automation & Performance
             </h3>
             <motion.div
@@ -948,7 +957,7 @@ export default function Home() {
             >
               {automationTools.map((tool, index) => (
                 <motion.div key={index} variants={fadeInUp}>
-                  <Badge className="px-5 py-2.5 text-base bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 transition-all cursor-default">
+                  <Badge className={techBadge}>
                     {tool.name}
                   </Badge>
                 </motion.div>
@@ -957,9 +966,9 @@ export default function Home() {
           </div>
 
           {/* Databases */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <span className="w-1.5 h-10 bg-gradient-to-b from-primary to-primary/50 rounded-full"></span>
+          <div className={techCard}>
+            <h3 className={techHeading}>
+              <span className={techIcon}><Database className="w-5 h-5" /></span>
               Test Data & Database Validation
             </h3>
             <motion.div
@@ -971,7 +980,7 @@ export default function Home() {
             >
               {databases.map((tool, index) => (
                 <motion.div key={index} variants={fadeInUp}>
-                  <Badge className="px-5 py-2.5 text-base bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 transition-all cursor-default">
+                  <Badge className={techBadge}>
                     {tool.name}
                   </Badge>
                 </motion.div>
@@ -980,9 +989,9 @@ export default function Home() {
           </div>
 
           {/* CI/CD & Infrastructure */}
-          <div className="mb-16">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <span className="w-1.5 h-10 bg-gradient-to-b from-primary to-primary/50 rounded-full"></span>
+          <div className={techCard}>
+            <h3 className={techHeading}>
+              <span className={techIcon}><GitBranch className="w-5 h-5" /></span>
               CI/CD & Infrastructure
             </h3>
             <motion.div
@@ -994,7 +1003,7 @@ export default function Home() {
             >
               {cicdTools.map((tool, index) => (
                 <motion.div key={index} variants={fadeInUp}>
-                  <Badge className="px-5 py-2.5 text-base bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 transition-all cursor-default">
+                  <Badge className={techBadge}>
                     {tool.name}
                   </Badge>
                 </motion.div>
@@ -1003,9 +1012,9 @@ export default function Home() {
           </div>
 
           {/* Tools & Platforms */}
-          <div className="mb-12">
-            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
-              <span className="w-1.5 h-10 bg-gradient-to-b from-primary to-primary/50 rounded-full"></span>
+          <div className={techCard}>
+            <h3 className={techHeading}>
+              <span className={techIcon}><CheckCircle2 className="w-5 h-5" /></span>
               Test Management & Reporting
             </h3>
             <motion.div
@@ -1017,12 +1026,14 @@ export default function Home() {
             >
               {platforms.map((tool, index) => (
                 <motion.div key={index} variants={fadeInUp}>
-                  <Badge className="px-5 py-2.5 text-base bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 transition-all cursor-default">
+                  <Badge className={techBadge}>
                     {tool.name}
                   </Badge>
                 </motion.div>
               ))}
             </motion.div>
+          </div>
+
           </div>
 
           {/* Download Resume CTA */}
@@ -1054,10 +1065,7 @@ export default function Home() {
       
       />
       </div></TabsContent>
-          </Tabs>
         </div>
-      </div>
-
       {/* Testimonials Section - Auto-scrolling */}
       <section className="py-20 bg-muted/5 border-y border-white/5 overflow-hidden">
         <div className="container mx-auto px-4 mb-12">
@@ -1273,8 +1281,8 @@ export default function Home() {
             <p className="flex items-center justify-center gap-2 text-xs">
               <Sparkles className="w-3.5 h-3.5 text-primary/70" />
               <span>
-                Crafted with <span className="text-foreground font-medium">human creativity & vision</span>,{" "}
-                powered by <span className="text-primary font-medium">GitHub Copilot</span> for flawless execution
+                <span className="text-foreground font-medium">Ideas and content by me</span>, developed with{" "}
+                <span className="text-primary font-medium">GitHub Copilot</span>
               </span>
               <Sparkles className="w-3.5 h-3.5 text-primary/70" />
             </p>
@@ -1290,6 +1298,7 @@ export default function Home() {
           </div>
         </motion.div>
       </footer>
+      </Tabs>
 
       {/* Back to Top */}
       {showBackToTop && (

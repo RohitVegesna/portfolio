@@ -1,6 +1,6 @@
 # Rohit Vegesna - Portfolio Website
 
-A modern, responsive portfolio website showcasing my journey as a Senior QA Automation Developer with 11+ years of experience in enterprise-grade test automation.
+A modern, responsive portfolio website showcasing my journey as a Senior QA Automation Developer with 12+ years of experience in enterprise-grade test automation.
 
 🌐 **Live Site:** [rohitvegesna.com](https://rohitvegesna.com)
 
@@ -134,4 +134,4 @@ Senior QA Automation Developer with expertise in building enterprise-grade test 
 
 ---
 
-*Crafted with human creativity & vision, powered by GitHub Copilot for flawless execution*
+*Ideas and content by me, developed with GitHub Copilot*
